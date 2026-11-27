@@ -137,6 +137,32 @@
   .gc.act{background:#f0fdf4;border-color:#86d3a0;color:#15803d}
   .gc.blk{background:#fef2f2;border-color:var(--err);color:#b91c1c;box-shadow:0 0 12px rgba(239,68,68,.35)}
   .gc.rej{background:#f5f3ff;border-color:var(--rep);color:#6d28d9;box-shadow:0 0 12px rgba(167,139,250,.4)}
+  #tables{position:absolute;inset:14px 18px;background:rgba(255,255,255,.985);border:1px solid #9cc0ea;border-radius:14px;padding:14px 20px 12px;z-index:19;opacity:0;pointer-events:none;transition:opacity .45s;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  #tables.on{opacity:1;pointer-events:auto}
+  #tables h2{margin:0 0 2px;font-size:17px}
+  #tables .sub{font-size:11.5px;color:var(--mut);margin-bottom:8px}
+  #tables .close{position:absolute;right:12px;top:6px;background:none;border:none;color:var(--mut);font-size:20px;cursor:pointer}
+  #tables .grid{display:grid;grid-template-columns:1.05fr 1.5fr .9fr;gap:12px}
+  #tables .tb{border:1px solid #cfdcec;border-radius:8px;overflow:hidden;background:#fff}
+  #tables .tb h3{margin:0;padding:5px 9px;font-size:12.5px;background:#eaf2fc;color:#1d4ed8;font-family:ui-monospace,Menlo,monospace}
+  #tables .tb h3 small{font-weight:400;color:var(--mut);font-family:inherit}
+  #tables table{width:100%;border-collapse:collapse;font-size:10.5px}
+  #tables td,#tables th{padding:2px 7px;border-top:1px solid #eef2f7;text-align:left;vertical-align:top}
+  #tables th{color:var(--mut);font-weight:600;background:#fafcff}
+  #tables td.c{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:#111827;white-space:nowrap}
+  #tables td.t{font-family:ui-monospace,Menlo,monospace;color:#6d28d9;white-space:nowrap}
+  #tables td.k{color:#b45309;font-weight:700}
+  #tables .live{margin-top:12px}
+  #tables .live h3{font-size:13px;margin:0 0 6px}
+  #tables .lg{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+  #tables .live table{border:1px solid #cfdcec;border-radius:6px}
+  #tables .live td.pk{color:#b91c1c;font-weight:700}
+  #tables .live td.ck{color:#b45309;font-weight:700}
+  #tables .live td.ok{color:#15803d;font-weight:700}
+  #tables .empty{font-size:11px;color:#15803d;padding:6px 9px}
+  #btnTables{position:absolute;left:25px;top:84px;z-index:6;background:#fff;border:1px solid #9cc0ea;color:#1d4ed8;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  #btnTables:hover{background:#e8f1ff}
+  .gnote2{font-size:11.5px;color:#4b5563;font-weight:600}
   .gnote{font-size:11.5px;color:#991b1b}
   .sqlt{position:absolute;left:14px;top:68px;font-size:11px;color:var(--mut)}
   .prow{position:absolute;left:14px;right:14px;top:86px;height:92px;border-radius:8px;border:1px dashed #9cc0ea;background:rgba(255,255,255,.7)}
@@ -165,6 +191,8 @@
   <div id="boxes"></div>
   <div id="ghosts"></div>
   <div id="tokens"></div>
+  <button id="btnTables" onclick="toggleTables()">🗄️ Structure des tables</button>
+  <div id="tables"><button class="close" onclick="closeTables()">✕</button><div id="tablesBody"></div></div>
   <div id="summary">
     <button class="close" onclick="document.getElementById('summary').classList.remove('on')">✕</button>
     <h2>Groupes partagés : récapitulatif</h2>
@@ -193,7 +221,7 @@
 </footer>
 
 <script>
-const CFG={"sub": "3 partitions · P1 porte 2 groupes", "consY": [150, 300, 450], "lanes": [{"y": 138, "grp": "groupe A"}, {"y": 208, "grp": "groupes B + D"}, {"y": 278, "grp": "groupe C"}], "cons": [{"name": "C1", "lane": 0}, {"name": "C2", "lane": 1}, {"name": "C3", "lane": 2}], "groups": {"A": {"c": "#3b82f6", "name": "Groupe A"}, "B": {"c": "#10b981", "name": "Groupe B"}, "D": {"c": "#ec4899", "name": "Groupe D"}, "C": {"c": "#f59e0b", "name": "Groupe C"}}, "msgs": [{"id": "A1", "g": "A", "lane": 0, "n": 1, "pos": 1, "label": "A1"}, {"id": "A2", "g": "A", "lane": 0, "n": 2, "pos": 2, "label": "A2"}, {"id": "A3", "g": "A", "lane": 0, "n": 3, "pos": 3, "label": "A3"}, {"id": "A4", "g": "A", "lane": 0, "n": 4, "pos": 4, "label": "A4"}, {"id": "B1", "g": "B", "lane": 1, "n": 1, "pos": 1, "label": "B1"}, {"id": "B2", "g": "B", "lane": 1, "n": 2, "pos": 3, "label": "B2"}, {"id": "B3", "g": "B", "lane": 1, "n": 3, "pos": 5, "label": "B3"}, {"id": "D1", "g": "D", "lane": 1, "n": 1, "pos": 2, "label": "D1"}, {"id": "D2", "g": "D", "lane": 1, "n": 2, "pos": 4, "label": "D2"}, {"id": "D3", "g": "D", "lane": 1, "n": 3, "pos": 6, "label": "D3"}, {"id": "C1", "g": "C", "lane": 2, "n": 1, "pos": 1, "label": "C1"}, {"id": "C2", "g": "C", "lane": 2, "n": 2, "pos": 2, "label": "C2"}, {"id": "C3", "g": "C", "lane": 2, "n": 3, "pos": 3, "label": "C3"}, {"id": "C4", "g": "C", "lane": 2, "n": 4, "pos": 4, "label": "C4"}], "tabs": [["① Deux groupes sur P1", 0], ["② B bloqué, D continue", 3], ["③ Rejeu de B", 7]]};
+const CFG={"sub": "3 partitions · P1 porte 2 groupes", "flow": "orders", "consY": [150, 300, 450], "lanes": [{"y": 138, "grp": "groupe A"}, {"y": 208, "grp": "groupes B + D"}, {"y": 278, "grp": "groupe C"}], "cons": [{"name": "C1", "lane": 0}, {"name": "C2", "lane": 1}, {"name": "C3", "lane": 2}], "groups": {"A": {"c": "#3b82f6", "name": "Groupe A"}, "B": {"c": "#10b981", "name": "Groupe B"}, "D": {"c": "#ec4899", "name": "Groupe D"}, "C": {"c": "#f59e0b", "name": "Groupe C"}}, "msgs": [{"id": "A1", "g": "A", "lane": 0, "n": 1, "pos": 1, "label": "A1"}, {"id": "A2", "g": "A", "lane": 0, "n": 2, "pos": 2, "label": "A2"}, {"id": "A3", "g": "A", "lane": 0, "n": 3, "pos": 3, "label": "A3"}, {"id": "A4", "g": "A", "lane": 0, "n": 4, "pos": 4, "label": "A4"}, {"id": "B1", "g": "B", "lane": 1, "n": 1, "pos": 1, "label": "B1"}, {"id": "B2", "g": "B", "lane": 1, "n": 2, "pos": 3, "label": "B2"}, {"id": "B3", "g": "B", "lane": 1, "n": 3, "pos": 5, "label": "B3"}, {"id": "D1", "g": "D", "lane": 1, "n": 1, "pos": 2, "label": "D1"}, {"id": "D2", "g": "D", "lane": 1, "n": 2, "pos": 4, "label": "D2"}, {"id": "D3", "g": "D", "lane": 1, "n": 3, "pos": 6, "label": "D3"}, {"id": "C1", "g": "C", "lane": 2, "n": 1, "pos": 1, "label": "C1"}, {"id": "C2", "g": "C", "lane": 2, "n": 2, "pos": 2, "label": "C2"}, {"id": "C3", "g": "C", "lane": 2, "n": 3, "pos": 3, "label": "C3"}, {"id": "C4", "g": "C", "lane": 2, "n": 4, "pos": 4, "label": "C4"}], "tabs": [["⓪ Tables", 0], ["① Deux groupes sur P1", 1], ["② B bloqué, D continue", 4], ["③ Rejeu de B", 8]]};
 
 const W=1160,H=720;
 const CY=CFG.consY, GR=CFG.groups;
@@ -212,7 +240,7 @@ leg.innerHTML=Object.keys(GR).map(g=>`<i style="background:${GR[g].c}"></i>${GR[
  '<br><i style="background:var(--err)"></i>Message en erreur<br><i class="dash" style="border-color:#b91c1c"></i>POISON (en base)<br><i class="dash" style="border-color:#b45309"></i>EN_ATTENTE<br><i style="background:var(--B);outline:2px solid var(--gold)"></i>Message corrigé';
 boxes.appendChild(leg);
 const topicBox=box('topic-main',245,70,555,260,'<div class="ttl">Topic principal <small id="topicSub"></small></div>');
-const sqlBox=box('sql',245,392,555,188,'<div class="ttl" id="sqlTtl"></div><div class="gchips" id="gchips"></div><div class="sqlt" id="sqlSub"></div><div class="prow"></div>');
+const sqlBox=box('sql',245,392,555,188,'<div class="ttl" id="sqlTtl"></div><div class="gchips" id="gchips"></div><div class="sqlt" id="sqlSub"></div><div class="prow"></div><div style="position:absolute;right:14px;bottom:6px;font-size:10px;color:var(--mut)">audit_log : rejet · correction · rejeu · retour actif</div>');
 box('op',245,600,280,112,'<div class="ttl" style="color:#15803d">👤 Utilisateur · interface web</div><div style="position:absolute;left:14px;top:30px;font-size:10.5px;color:var(--mut);line-height:1.55">voit les groupes bloqués<br>corrige le message POISON<br>clique « <b style="color:#15803d">Rejouer</b> » (API admin)</div>');
 box('rp',905,600,200,112,'<div class="ttl" style="color:#6d28d9">⚙️ Pod de rejeu</div><div class="stt" style="position:absolute;left:14px;top:28px;right:8px;font-size:10.5px;color:var(--mut)"></div><div class="rlog" style="position:absolute;left:14px;bottom:8px;font-size:10px;color:var(--mut)"></div>','rpbox');
 box('ordbox',545,600,340,112,'<div class="ttl">Traités, par groupe <small>(rouge = ordre rompu)</small></div><div class="ord" id="ord" style="top:28px"></div>');
@@ -242,7 +270,7 @@ function fresh(){
   CFG.msgs.forEach(s=>{const h=slotL(s.lane,s.pos-1);t[s.id]={...s,label0:s.label,x:PROD.x,y:PROD.y,op:0,st:'',sub:'',home:h};});
   const order={},proc={},gate={};
   Object.keys(GR).forEach(g=>{order[g]=[];proc[g]=[];gate[g]='ACTIF';});
-  return {rep:{st:'',txt:'Au repos',log:[]},t,cons:CFG.cons.map(()=>({st:'',txt:'En attente',log:[]})),gate,order,proc,parked:[],ghosts:[],hl:[],summary:false,p3:false,mode:'sql'};
+  return {tables:false,rep:{st:'',txt:'Au repos',log:[]},t,cons:CFG.cons.map(()=>({st:'',txt:'En attente',log:[]})),gate,order,proc,parked:[],ghosts:[],hl:[],summary:false,p3:false,mode:'sql'};
 }
 function reinit(m){const f=fresh();Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,f);}
 function hl(m,...a){m.hl=a;}
@@ -266,6 +294,66 @@ function back(m,id){m.parked.unshift(id);lay(m);}
 function tail(m,id,pos){const t=m.t[id];const h=slotL(t.lane,pos-1);t.home=h;Object.assign(t,{x:h.x,y:h.y,op:1,st:'fixed',sub:'✓ corrigé'});}
 function gate(m,g,s){m.gate[g]=s;}
 
+
+let forceTables=false;
+function toggleTables(){forceTables=!forceTables;render(window.__m);}
+function closeTables(){forceTables=false;if(window.__m)window.__m.tables=false;render(window.__m);}
+const DDL=[
+ {name:'group_gate',note:'une ligne = un groupe bloqué · pas de ligne = actif',cols:[
+  ['flow','text','PK','flux logique (ex. orders)'],
+  ['group_key','text','PK','valeur de la clé de groupe'],
+  ['status','text','','BLOQUE | REJEU'],
+  ['next_seq','bigint','','prochain numéro de séquence'],
+  ['blocked_since','timestamptz','','début du blocage'],
+  ['blocked_message_id','bigint','','message POISON en cause'],
+  ['lease_owner','text','','pod de rejeu qui détient le groupe'],
+  ['lease_until','timestamptz','','fin du bail'],
+  ['updated_at','timestamptz','','dernière modification']]},
+ {name:'parked_message',note:'les messages du groupe, dans l’ordre de rejeu',cols:[
+  ['id','bigserial','PK','identifiant'],
+  ['flow','text','FK','→ group_gate'],
+  ['group_key','text','FK','→ group_gate'],
+  ['seq','bigint','UQ','ordre de rejeu (flux, groupe, seq)'],
+  ['kind','text','','POISON | EN_ATTENTE | CORRIGE'],
+  ['topic','text','UQ','origine (traçabilité)'],
+  ['partition','integer','UQ','origine (traçabilité)'],
+  ['offset','bigint','UQ','anti-doublon (flux, topic, partition, offset)'],
+  ['payload','bytea','','contenu courant (corrigé)'],
+  ['original_payload','bytea','','contenu d’origine conservé'],
+  ['headers','jsonb','','en-têtes Kafka'],
+  ['error','text','','message d’erreur'],
+  ['created_at','timestamptz','','rangé le'],
+  ['fixed_by / fixed_at','text / timestamptz','','qui a corrigé, quand']]},
+ {name:'audit_log',note:'historique des actions',cols:[
+  ['id','bigserial','PK',''],
+  ['at','timestamptz','','quand'],
+  ['flow','text','','flux'],
+  ['group_key','text','','groupe'],
+  ['event','text','','REJET · CORRECTION · REJEU · ACTIF'],
+  ['actor','text','','pod ou utilisateur'],
+  ['details','jsonb','','détails']]}
+];
+function ddlHtml(){return DDL.map(t=>`<div class="tb"><h3>${t.name} <small>· ${t.note}</small></h3><table><tr><th>colonne</th><th>type</th><th></th><th>rôle</th></tr>${t.cols.map(c=>`<tr><td class="c">${c[0]}</td><td class="t">${c[1]}</td><td class="k">${c[2]}</td><td>${c[3]}</td></tr>`).join('')}</table></div>`).join('');}
+function liveRows(m){
+  const gates=Object.keys(GR).filter(k=>m.gate[k]!=='ACTIF');
+  const inTbl=Object.keys(m.t).filter(id=>{const t=m.t[id];return m.parked.includes(id)||t.st==='fixing'||(t.rp&&t.op===1&&(t.st==='proc'||t.st==='fixed'));});
+  const byG={};inTbl.forEach(id=>{const t=m.t[id];(byG[t.g]=byG[t.g]||[]).push(t);});
+  Object.values(byG).forEach(a=>a.sort((x,y)=>x.n-y.n));
+  const gk=g=>GR[g].key||g;
+  const gr=gates.map(g=>`<tr><td>${CFG.flow}</td><td>${gk(g)}</td><td class="${m.gate[g]==='REJEU'?'ok':'ck'}">${m.gate[g]==='REJEU'?'REJEU':'BLOQUE'}</td><td>${(byG[g]||[]).length+1}</td></tr>`).join('');
+  const pr=[];Object.keys(byG).forEach(g=>byG[g].forEach((t,i)=>{
+    const corr=t.label!==t.label0||t.st==='fixed'||t.st==='fixing'&&t.label!==t.label0;
+    const kind=(t.st==='poison'||(t.st==='fixing'&&t.label===t.label0))?'POISON':(corr?'CORRIGE':'EN_ATTENTE');
+    pr.push(`<tr><td>${gk(g)}</td><td>${i+1}</td><td class="${kind==='POISON'?'pk':kind==='CORRIGE'?'ok':'ck'}">${kind}</td><td>${t.lane}</td><td>${t.pos-1}</td><td>${t.label}</td><td>${kind==='POISON'?'format invalide':'—'}</td></tr>`);}));
+  return `<div class="live"><h3>Contenu à cet instant <small style="font-weight:400;color:var(--mut)">(valeurs d’exemple)</small></h3><div class="lg">
+   <div><div style="font-size:11px;color:var(--mut);margin-bottom:3px">group_gate</div>${gr?`<table><tr><th>flow</th><th>group_key</th><th>status</th><th>next_seq</th></tr>${gr}</table>`:'<div class="empty">aucune ligne : tous les groupes sont actifs</div>'}</div>
+   <div><div style="font-size:11px;color:var(--mut);margin-bottom:3px">parked_message</div>${pr.length?`<table><tr><th>group_key</th><th>seq</th><th>kind</th><th>partition</th><th>offset</th><th>payload</th><th>error</th></tr>${pr.join('')}</table>`:'<div class="empty">aucune ligne</div>'}</div></div></div>`;}
+function renderTables(m){
+  const on=m.tables||forceTables;const el=document.getElementById('tables');el.classList.toggle('on',on);
+  document.getElementById('btnTables').textContent=on?'🗄️ Masquer la structure':'🗄️ Structure des tables';
+  if(!on)return;
+  document.getElementById('tablesBody').innerHTML=`<h2>🐘 Structure des tables PostgreSQL</h2><div class="sub">Une porte est identifiée par (flow, group_key). Une ligne dans <b>group_gate</b> n’existe que pendant le blocage ; ses messages sont dans <b>parked_message</b>.</div><div class="grid">${ddlHtml()}</div>${liveRows(m)}`;}
+
 /* ---------- Rendu ---------- */
 const stage=document.getElementById('stage');
 const tokLayer=document.getElementById('tokens'),ghostLayer=document.getElementById('ghosts');
@@ -285,16 +373,17 @@ function render(m){
   CFG.cons.forEach((c,i)=>{if(c.late)consEl[i].classList.toggle('on',m.p3);});
   m.cons.forEach((c,i)=>{const el=consEl[i];el.className='cons '+c.st+(CFG.cons[i].late?' late'+(m.p3?' on':''):'');el.querySelector('.stt').textContent=c.txt;el.querySelector('.log').innerHTML='<b>Traités :</b> '+(c.log.join('→')||'—');});
   {const r=document.getElementById('rpbox');r.className='box rp '+(m.rep.st||'');r.style.borderColor=m.rep.st==='busy'?'#a78bfa':m.rep.st==='ok'?'#86d3a0':'';r.querySelector('.stt').textContent=(m.mode==='dlq'?'(inutile avec une DLQ simple)':m.rep.txt);r.querySelector('.rlog').innerHTML=m.rep.log.length?'<b>Rejoués :</b> '+m.rep.log.join('→'):'';}
-  document.getElementById('topicSub').textContent='· '+(m.p3&&CFG.sub2?CFG.sub2:CFG.sub);
+  document.getElementById('topicSub').textContent='· '+(m.p3&&CFG.sub2?CFG.sub2:CFG.sub)+' · flux « '+CFG.flow+' »';
   const dl=m.mode==='dlq';
   sqlBox.classList.toggle('dlqm',dl);
-  document.getElementById('sqlTtl').innerHTML=dl?'<span style="color:#b91c1c">Topic DLQ</span> <small style="color:var(--mut);font-weight:400">dead letter queue (Kafka)</small>':'<span style="color:#1d4ed8">🐘 PostgreSQL</span> <small style="color:var(--mut);font-weight:400">porte par groupe + messages rangés</small>';
-  document.getElementById('gchips').innerHTML=dl?'<span class="gnote">aucune porte : la partition continue, le message corrigé repart en fin de file</span>':
-    Object.keys(GR).map(g=>{const s=m.gate[g];const c=s==='BLOQUÉ'?'blk':s==='REJEU'?'rej':'act';return `<span class="gc ${c}">${GR[g].name.replace(/^Groupe /,'')} ${s==='BLOQUÉ'?'⛔':s==='REJEU'?'↻':'●'} ${s}</span>`;}).join('');
-  document.getElementById('sqlSub').textContent=dl?'messages en DLQ →':'parked_message · ordre de rejeu →';
+  document.getElementById('sqlTtl').innerHTML=dl?'<span style="color:#b91c1c">Topic DLQ</span> <small style="color:var(--mut);font-weight:400">dead letter queue (Kafka)</small>':'<span style="color:#1d4ed8">🐘 PostgreSQL</span> <small style="color:var(--mut);font-weight:400">group_gate + parked_message</small>';
+  document.getElementById('gchips').innerHTML=dl?'<span class="gnote">aucune porte : la partition continue, le message corrigé repart en fin de file</span>':(()=>{const rows=Object.keys(GR).filter(g=>m.gate[g]!=='ACTIF');
+    return '<span class="gnote2">group_gate · flux « '+CFG.flow+' » :</span>'+(rows.length?rows.map(g=>{const st=m.gate[g];const c=st==='REJEU'?'rej':'blk';return `<span class="gc ${c}">${GR[g].key||g} · ${st==='REJEU'?'REJEU ↻':'BLOQUE ⛔'}</span>`;}).join(''):'<span class="gnote2" style="color:#15803d">aucune ligne : tous les groupes sont actifs</span>');})();
+  document.getElementById('sqlSub').textContent=dl?'messages en DLQ →':'parked_message · ordre de rejeu (seq) →';
   document.getElementById('ord').innerHTML=Object.keys(GR).map(g=>{const o=m.order[g];
     return `<div style="min-height:19px;padding:1px 0"><span class="g" style="color:${GR[g].c}">${g.replace(/^.*:/,'')}</span><span class="seq">${o.map(x=>`<span class="${x.bad?'bad':''}">${x.l}</span>`).join('<i>→</i>')||'<i>—</i>'}</span></div>`;}).join('');
   svg.querySelectorAll('.edge').forEach(e=>e.classList.toggle('hl',m.hl.includes(e.id)));
+  window.__m=m;renderTables(m);
   document.getElementById('summary').classList.toggle('on',m.summary);
 }
 let cur=0;
@@ -317,16 +406,17 @@ function go(n){
 
 const AA=m=>{};
 const steps=[
-{scene:1,title:`Architecture : deux groupes partagent la partition P1`,text:`P1 porte les groupes <b>B</b> et <b>D</b>, entrelacés. Avec l'ancienne approche (suspendre la partition), une erreur dans B aurait bloqué D aussi. Maintenant la porte est <b>par groupe</b>, pas par partition.`,run(m){hl(m,'e-mc1');}},
+{scene:0,title:`Structure des tables PostgreSQL`,text:`Deux tables portent tout l'état : <b>group_gate</b> (une ligne par groupe <i>bloqué</i> ; pas de ligne = groupe actif) et <b>parked_message</b> (les messages du groupe, dans l'ordre de rejeu), plus <b>audit_log</b>. Le bouton « Structure des tables » les affiche à tout moment, avec leur contenu à l'instant de l'étape.`,run(m){m.tables=true;}},
+{scene:1,title:`Architecture : deux groupes partagent la partition P1`,text:`P1 porte les groupes <b>B</b> et <b>D</b>, entrelacés : un groupe est une valeur de clé, pas une partition. Avec l'ancienne approche (suspendre la partition), une erreur dans B aurait bloqué D aussi. Maintenant la porte est <b>par groupe</b>, pas par partition.`,run(m){hl(m,'e-mc1');}},
 {scene:1,title:`Production`,text:`Les messages de B et de D sont mélangés dans P1 : B1, D1, B2, D2, B3, D3.`,run(m){hl(m,'e-prod0','e-prod1','e-prod2');put(m,['A1','B1','C1','D1','A2','B2','C2','D2','A3','B3','C3','D3','A4','C4']);}},
 {scene:1,title:`Consommation normale`,text:`C2 lit P1 dans l'ordre et consulte la porte du groupe de chaque message.`,run(m){hl(m,'e-mc0','e-mc1','e-mc2');eat(m,'A1',0);eat(m,'B1',1);eat(m,'C1',2);}},
 {scene:2,title:`B2 échoue pendant que D est actif`,text:`C2 traite <b>D1</b> puis arrive sur <b>B2</b> : erreur permanente. Le pont attrape l'exception.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);eat(m,'A2',0,.3);ok(m,'A2',0);eat(m,'D1',1,.3);ok(m,'D1',1);eat(m,'C2',2,.3);ok(m,'C2',2);eat(m,'A3',0,.9);eat(m,'B2',1,.9);eat(m,'C3',2,.9);fail(m,'B2',1);hl(m,'e-mc1');}},
-{scene:2,title:`Rejet : seul le groupe B se ferme`,text:`Transaction SQL : B2 en <code>POISON</code>, groupe B <code>BLOQUÉ</code>. Le groupe D reste <code>ACTIF</code>, bien qu'il soit dans la <b>même partition</b>.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');eat(m,'A4',0,.3);eat(m,'D2',1,.3);eat(m,'C4',2,.3);hl(m,'e-park','e-mc1');}},
-{scene:2,title:`D2 est traité, B3 est rangé`,text:`Dans P1, le message suivant est D2 : la porte de D est ouverte, il est <b>traité</b>. Puis B3 : la porte de B est fermée, il est <b>rangé</b>.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);park(m,'B3',1,'wait','attente 1');eat(m,'D3',1,.3);hl(m,'e-park','e-mc1');}},
-{scene:2,title:`D3 est traité : D n\'a jamais attendu`,text:`D3 passe aussi. Le groupe D a avancé pendant tout le blocage de B, sur la même partition et avec la même instance.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);park(m,'B3',1,'wait','attente 1');ok(m,'D3',1);m.cons[1].st='ok';m.cons[1].txt='✓ D à jour, B attend';hl(m,'e-mc1');}},
-{scene:3,title:`Un humain corrige B2`,text:`L'utilisateur corrige le message. Aucun autre groupe n'est concerné.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);gate(m,'B','BLOQUÉ');park(m,'B3',1,'wait','attente 1');park(m,'B2',1,'poison','POISON');m.parked=['B3'];lay(m);fixat(m,'B2');hl(m,'e-op');}},
-{scene:3,title:`Rejeu : B2′ puis B3`,text:`B2′ reprend la tête de la file et le groupe passe à <code>REJEU</code>. Le rejeu traite B2′, puis B3, dans l'ordre.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);gate(m,'B','REJEU');park(m,'B3',1,'wait','attente 1');fixat(m,'B2');fixed(m,'B2','B2′');back(m,'B2');eat(m,'B2',1);hl(m,'e-replay','e-mc1');}},
-{scene:3,title:`B3 est rejoué, B redevient actif`,text:`B2′ réussit, puis B3. La file est vide : le groupe B repasse à <code>ACTIF</code>.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);m.t.B2.label='B2′';m.order.B.push({l:'B2′',bad:false});m.proc.B.push(2);m.t.B2.op=0;m.t.B2.st='done';m.t.B2.sub='';m.ghosts.push({x:m.t.B2.home.x,y:m.t.B2.home.y,g:'B',label:'B2',cls:'skip'});m.parked=['B3'];lay(m);eat(m,'B3',1);gate(m,'B','REJEU');hl(m,'e-replay','e-mc1');}},
+{scene:2,title:`Rejet : seul le groupe B se ferme`,text:`Transaction SQL : B2 en <code>POISON</code>, ligne de porte de B créée (<code>BLOQUE</code>). Le groupe D reste <b>actif</b> (aucune ligne de porte), bien qu'il soit dans la <b>même partition</b>.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');eat(m,'A4',0,.3);eat(m,'D2',1,.3);eat(m,'C4',2,.3);hl(m,'e-park','e-mc1');}},
+{scene:2,title:`D2 est traité, B3 est rangé`,text:`Dans P1, le message suivant est D2 : la porte de D est ouverte, il est <b>traité</b>. Puis B3 : la porte de B est fermée, il est <b>rangé</b>.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);park(m,'B3',1,'wait','seq 2');eat(m,'D3',1,.3);hl(m,'e-park','e-mc1');}},
+{scene:2,title:`D3 est traité : D n\'a jamais attendu`,text:`D3 passe aussi. Le groupe D a avancé pendant tout le blocage de B, sur la même partition et avec la même instance.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);park(m,'B2',1,'poison','POISON');gate(m,'B','BLOQUÉ');ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);park(m,'B3',1,'wait','seq 2');ok(m,'D3',1);m.cons[1].st='ok';m.cons[1].txt='✓ D à jour, B attend';hl(m,'e-mc1');}},
+{scene:3,title:`Un humain corrige B2`,text:`L'utilisateur corrige le message. Aucun autre groupe n'est concerné.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);gate(m,'B','BLOQUÉ');park(m,'B3',1,'wait','seq 2');park(m,'B2',1,'poison','POISON');m.parked=['B3'];lay(m);fixat(m,'B2');hl(m,'e-op');}},
+{scene:3,title:`Rejeu : B2′ puis B3`,text:`B2′ reprend la tête de la file et le groupe passe à <code>REJEU</code>. Le rejeu traite B2′, puis B3, dans l'ordre.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);gate(m,'B','REJEU');park(m,'B3',1,'wait','seq 2');fixat(m,'B2');fixed(m,'B2','B2′');back(m,'B2');eat(m,'B2',1);hl(m,'e-replay','e-mc1');}},
+{scene:3,title:`B3 est rejoué, B redevient actif`,text:`B2′ réussit, puis B3. La file est vide : le groupe B redevient <b>actif</b> : sa ligne de porte est supprimée.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);m.t.B2.label='B2′';m.order.B.push({l:'B2′',bad:false});m.proc.B.push(2);m.t.B2.op=0;m.t.B2.st='done';m.t.B2.sub='';m.ghosts.push({x:m.t.B2.home.x,y:m.t.B2.home.y,g:'B',label:'B2',cls:'skip'});m.parked=['B3'];lay(m);eat(m,'B3',1);gate(m,'B','REJEU');hl(m,'e-replay','e-mc1');}},
 {scene:3,title:`Récapitulatif`,text:`Groupe B : <b>B1 → B2′ → B3</b>. Groupe D : <b>D1 → D2 → D3</b>, sans interruption. P1 n'a jamais été suspendue.`,run(m){ok(m,'A1',0);ok(m,'B1',1);ok(m,'C1',2);ok(m,'A2',0);ok(m,'D1',1);ok(m,'C2',2);ok(m,'A3',0);ok(m,'C3',2);ok(m,'A4',0);ok(m,'D2',1);ok(m,'C4',2);ok(m,'D3',1);[['B2′',2],['B3',3]].forEach(([l,n])=>{m.order.B.push({l,bad:false});m.proc.B.push(n);});['B2','B3'].forEach(id=>{m.t[id].op=0;m.t[id].st='done';m.t[id].sub='';});m.cons[1].st='ok';m.cons[1].txt='✓ B et D à jour';gate(m,'B','ACTIF');m.summary=true;}},
 ];
 
